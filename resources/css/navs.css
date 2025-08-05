@@ -1,0 +1,26 @@
+.tab-btn {
+    @apply text-gray-600 py-4 px-6 block
+}
+
+.tab-btn:hover {
+    @apply text-blue-500
+}
+
+.tab-btn:focus {
+    @apply outline-none
+}
+
+.tab-btn-active {
+    @apply text-gray-600 py-4 px-6 block border-b-2 border-blue-500 text-blue-500 font-bold
+
+}
+
+.tab-btn-active:hover {
+    @apply text-blue-500
+
+}
+
+.tab-btn-active:focus {
+    @apply outline-none
+
+}

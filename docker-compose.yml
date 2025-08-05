@@ -1,0 +1,100 @@
+version: '3.7'
+
+#networks:
+#  default:
+#    driver: bridge
+#    ipam:
+#      driver: default
+#      config:
+#      - subnet: 30.20.0.0/16
+#        gateway: 30.20.0.254
+
+services:
+    # NOTE:for now will be dropping traefik as we colud not run two applications togather.
+    # traefik:
+    #     # The official v2 Traefik docker image
+    #     image: traefik:v2.4
+    #     # Enables the web UI and tells Traefik to listen to docker
+    #     command: --api.insecure=true --providers.docker
+    #     ports:
+    #       # The HTTP port
+    #       - "8001:80"
+    #       # The Web UI (enabled by --api.insecure=true)
+    #       - "8080:8080"
+    #     volumes:
+    #       # So that Traefik can listen to the Docker events
+    #       - /var/run/docker.sock:/var/run/docker.sock
+    #     depends_on:
+    #         - nginx
+
+    nginx:
+        build:
+            context: docker
+            dockerfile: nginx.dockerfile
+        # labels:
+        #     - "traefik.http.routers.nginx.rule=Host(`testurl.localhost`)"
+        depends_on:
+            - php
+            - mysql
+        ports:
+            - 8022:80
+        volumes:
+            - ./:/var/www/html
+
+    php:
+        build:
+            context: docker
+            dockerfile: php.dockerfile
+            args:
+                uuid: ${CURRENT_UID:-1000} # NOTE: do not change this manually
+                                           # the default is 1000 (to change it only `export CURRENT_UID 1001` it should not be used like for example 0)
+                                           # the local and docker shold have the same UID
+                                           # to get your current uid `id -u` if the current user is root you have to change the user to other one.
+        volumes:
+            - ./:/var/www/html
+            - ./docker/php/conf.d/xdebug.ini:/usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+
+    artisan:
+        build:
+            context: docker
+            dockerfile: php.dockerfile
+            args:
+                uuid: ${CURRENT_UID:-1000}
+        volumes:
+            - ./:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ["php", "artisan"]
+
+    composer:
+        build:
+            context: docker
+            dockerfile: php.dockerfile
+            args:
+                uuid: ${CURRENT_UID:-1000}
+        volumes:
+            - ./:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ["composer"]
+
+    mysql:
+        build:
+            context: docker
+            dockerfile: mysql.dockerfile
+            args:
+                uuid: ${CURRENT_UID:-1000}
+        ports:
+            - 4322:3306
+        volumes:
+            - ./docker/mysql:/var/lib/mysql
+        environment:
+            MYSQL_DATABASE: laraveldb
+            MYSQL_USER: laravel
+            MYSQL_PASSWORD: secret
+            MYSQL_ROOT_PASSWORD: secret
+
+    npm:
+        image: node:current-alpine # if you have problems you can change the node version.
+        volumes:
+            - ./:/var/www/html
+        working_dir: /var/www/html
+        entrypoint: ['npm']

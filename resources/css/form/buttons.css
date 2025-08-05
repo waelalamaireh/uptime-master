@@ -1,0 +1,53 @@
+.btn {
+    @apply text-white outline-none font-bold py-2 px-4 rounded transition duration-200 ease-in-out bg-blue-500 rounded mx-1 truncate;
+}
+
+.btn:focus {
+    @apply shadow-outline;
+}
+
+.btn-primary {
+    @apply bg-blue-500;
+}
+
+.btn-primary:hover {
+    @apply bg-blue-600;
+}
+
+.btn-primary:active {
+    @apply bg-blue-700;
+}
+
+
+.btn-secondary {
+    @apply bg-indigo-500;
+}
+
+.btn-secondary:hover {
+    @apply bg-indigo-600;
+}
+
+.btn-outline-primary {
+    @apply bg-transparent text-blue-700 border-2 border-blue-500
+}
+
+.btn-outline-primary:hover {
+    @apply bg-blue-500 text-white border-transparent
+}
+
+.btn-warning {
+    @apply bg-yellow-200 text-gray-600
+}
+
+.btn-warning:hover {
+    @apply bg-yellow-300
+}
+
+.btn-danger {
+    @apply bg-red-500
+}
+
+.btn-danger:hover {
+    @apply bg-red-600
+}
+
